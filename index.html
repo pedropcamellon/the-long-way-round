@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Circuit Runner - Pedro Camellon</title>
+    <title>The Long Way Round - Pedro Camellon</title>
     <meta
       name="description"
       content="A 2.5D truck racing circuit built with Three.js: drive over hills, dodge rocks and trees, splash through water."
@@ -19,7 +19,7 @@
       <div class="hud-row">
         <span class="hud-icon">🚚</span>
         <span class="hud-label">Speed</span>
-        <span class="hud-value"><span id="speed-value">0</span> km/h</span>
+        <span class="hud-value"><span id="speed-value">0</span> mph</span>
       </div>
       <div class="hud-row">
         <span class="hud-icon">⏱️</span>
@@ -37,7 +37,7 @@
         <span class="hud-value"><span id="best-lap-value">--</span>s</span>
       </div>
     </div>
-    <a id="back-link" href="/projects/">&larr; Back to Projects</a>
+    <button id="pause-btn" aria-label="Pause">⏸</button>
 
     <div id="lap-banner">
       <div id="lap-banner-text">Go!</div>
@@ -46,7 +46,7 @@
 
     <div id="overlay">
       <div class="overlay-card">
-        <h1>Circuit Runner</h1>
+        <h1>The Long Way Round</h1>
         <p>
           Drive the truck around the closed circuit and cross the start/finish
           line to complete a lap. Use <strong>W/S</strong> or
@@ -81,6 +81,21 @@
         <button id="start-btn">
           Start Engine <span class="key-hint">(Enter)</span>
         </button>
+
+        <p class="credits">Pedro Camellon &middot; 2026</p>
+      </div>
+    </div>
+
+    <div id="pause-overlay">
+      <div class="overlay-card">
+        <h1>Paused</h1>
+        <button id="resume-btn">
+          Resume <span class="key-hint">(Esc)</span>
+        </button>
+        <button id="restart-btn" class="secondary-btn">Restart</button>
+        <button id="exit-btn" class="secondary-btn">Exit</button>
+
+        <p class="credits">Pedro Camellon &middot; 2026</p>
       </div>
     </div>
 

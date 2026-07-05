@@ -31,26 +31,35 @@ export const WATER_LEVEL = 0;
 export const VALLEY_RADIUS = trackBounds() + 22;
 export const MOUNTAIN_MAX_HEIGHT = 38;
 
+// How much the valley's off-road terrain rolls/undulates: 0 = fully flat
+// (default), 1 = full rolling hills as originally authored. Values in
+// between scale the hill amplitude linearly. Doesn't affect the track
+// surface itself (always flat, see trackElevationAt), lake depressions,
+// or the distant mountain backdrop.
+export const VALLEY_FLATNESS = 0;
+
 function smoothstep(edge0, edge1, x) {
   const t = THREE.MathUtils.clamp((x - edge0) / (edge1 - edge0), 0, 1);
   return t * t * (3 - 2 * t);
 }
 
 function fieldHills(x, z) {
+  if (VALLEY_FLATNESS <= 0) return 0;
   return (
-    1.4 * Math.sin(x * 0.06) * Math.cos(z * 0.06) +
-    0.6 * Math.sin(x * 0.15 + z * 0.1)
+    VALLEY_FLATNESS *
+    (1.4 * Math.sin(x * 0.06) * Math.cos(z * 0.06) +
+      0.6 * Math.sin(x * 0.15 + z * 0.1))
   );
 }
 
-// Shallower lakes (was -4.5) so the truck can drive through without
-// looking like it's submerging.
+// Very shallow lakes so the truck can drive through without submerging or
+// getting bogged down; deep enough to still read as water visually.
 function lakeDepth(x, z) {
   let depth = 0;
   for (const lake of LAKES) {
     const d = Math.hypot(x - lake.center.x, z - lake.center.y);
     const t = smoothstep(lake.radius, lake.radius * 0.4, d);
-    depth = Math.min(depth, -1.6 * t);
+    depth = Math.min(depth, -0.6 * t);
   }
   return depth;
 }
@@ -97,18 +106,6 @@ export function getHeight(x, z) {
 
 export function isOnTrack(x, z) {
   return trackIsOnTrack(x, z);
-}
-
-// Hard play-area limit: the truck is not allowed past this radius, keeping
-// it inside the valley before the mountain wall.
-export const PLAY_LIMIT_RADIUS = VALLEY_RADIUS - 2;
-
-/** Clamps a world (x, z) point to stay within the valley's play limit. */
-export function clampToPlayArea(x, z) {
-  const r = Math.hypot(x, z);
-  if (r <= PLAY_LIMIT_RADIUS) return { x, z };
-  const scale = PLAY_LIMIT_RADIUS / r;
-  return { x: x * scale, z: z * scale };
 }
 
 // Road paint: thin solid white edge lines that follow the spline track

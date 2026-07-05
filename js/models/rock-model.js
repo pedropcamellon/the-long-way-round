@@ -43,9 +43,18 @@ export const BIG_ROCK_RADIUS = 0.8;
  * already fixed; a random Kenney Nature Kit rock/stone GLB is loaded
  * asynchronously and swaps in once ready (scaled to match the same
  * radius), keeping physics unaffected either way.
+ *
+ * `minRadius`/`maxRadius` can be overridden to bias larger/smaller rocks,
+ * e.g. for the big boundary boulders around the playable field.
+ * `pushable` can be forced explicitly (e.g. `false` for boundary rocks
+ * that must always stop the truck, regardless of radius).
  */
-export function buildRock() {
-  const radius = 0.4 + Math.random() * 0.7;
+export function buildRock({
+  minRadius = 0.4,
+  maxRadius = 1.1,
+  pushable,
+} = {}) {
+  const radius = minRadius + Math.random() * (maxRadius - minRadius);
 
   const group = new THREE.Group();
   const fallback = new THREE.Mesh(
@@ -61,7 +70,7 @@ export function buildRock() {
   group.add(fallback);
 
   group.userData.type = "rock";
-  group.userData.pushable = radius < BIG_ROCK_RADIUS;
+  group.userData.pushable = pushable ?? radius < BIG_ROCK_RADIUS;
   group.userData.radius = radius;
 
   const file = ROCK_FILES[Math.floor(Math.random() * ROCK_FILES.length)];

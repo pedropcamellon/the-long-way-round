@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { getHeight, WATER_LEVEL, clampToPlayArea } from "./terrain.js";
+import { getHeight, WATER_LEVEL } from "./terrain.js";
 import { getStartPose, crossedFinishLine } from "./track.js";
 import { isPressed } from "./controls.js";
 import { buildTruckMesh } from "./models/truck-model.js";
@@ -10,8 +10,8 @@ const ACCELERATION = 14;
 const BRAKE_DECEL = 20;
 const NATURAL_DECEL = 6;
 const TURN_SPEED = 2.2; // radians / second at full speed
-const WATER_DRAG = 0.9;
-const MAX_SPEED_IN_WATER = MAX_SPEED * 0.35;
+const WATER_DRAG = 0.4;
+const MAX_SPEED_IN_WATER = MAX_SPEED * 0.5;
 
 export class Truck {
   constructor(scene, appearance = {}) {
@@ -48,7 +48,7 @@ export class Truck {
     const turningRight = isPressed("d", "D", "ArrowRight");
 
     const height = getHeight(this.position.x, this.position.y);
-    const inWater = height < WATER_LEVEL;
+    const inWater = height < WATER_LEVEL - 0.15;
 
     if (accelerating) {
       this.speed += ACCELERATION * delta;
@@ -59,6 +59,8 @@ export class Truck {
     }
 
     if (inWater) {
+      // Water slows the truck but never stops it dead — keep it drivable so
+      // it can always climb back out of a lake under power.
       this.speed -= Math.sign(this.speed) * WATER_DRAG * MAX_SPEED * delta;
       this.speed = THREE.MathUtils.clamp(
         this.speed,
@@ -80,13 +82,6 @@ export class Truck {
     const dz = Math.cos(this.heading) * this.speed * delta;
     let nextX = this.position.x + dx;
     let nextZ = this.position.y + dz;
-
-    const clamped = clampToPlayArea(nextX, nextZ);
-    if (clamped.x !== nextX || clamped.z !== nextZ) {
-      this.speed = 0;
-    }
-    nextX = clamped.x;
-    nextZ = clamped.z;
 
     const collision =
       decorations || wildlife
@@ -121,7 +116,11 @@ export class Truck {
       this.position.y - Math.sin(this.heading) * 0.6,
     );
 
-    this.mesh.position.set(this.position.x, h + 0.05, this.position.y);
+    // Keep the truck riding on top of the surface: never let its body sink
+    // below the water line (or into a terrain dip), so it looks like it's
+    // driving over the ground rather than clipping through it.
+    const restY = Math.max(h, WATER_LEVEL) + 0.05;
+    this.mesh.position.set(this.position.x, restY, this.position.y);
     this.mesh.rotation.y = this.heading;
     this.mesh.rotation.x = Math.atan2(h - hForward, 0.6);
     this.mesh.rotation.z = Math.atan2(hSide - h, 0.6);
@@ -129,7 +128,7 @@ export class Truck {
     return { inWater, height: h };
   }
 
-  get speedKmh() {
-    return Math.abs(this.speed) * 3.6;
+  get speedMph() {
+    return Math.abs(this.speed) * 2.237;
   }
 }

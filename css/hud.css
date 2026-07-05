@@ -39,20 +39,21 @@
   font-variant-numeric: tabular-nums;
 }
 
-#back-link {
+#pause-btn {
   position: fixed;
   top: 16px;
   right: 16px;
   z-index: 10;
+  width: 40px;
+  height: 40px;
+  font-size: 16px;
   color: #9cd1ff;
-  text-decoration: none;
-  font-size: 14px;
   border: 1px solid rgba(156, 209, 255, 0.5);
-  padding: 6px 12px;
   border-radius: 6px;
   background: rgba(0, 0, 0, 0.3);
+  cursor: pointer;
 }
 
-#back-link:hover {
+#pause-btn:hover {
   background: rgba(156, 209, 255, 0.15);
 }

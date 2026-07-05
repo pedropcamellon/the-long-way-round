@@ -59,6 +59,18 @@ Try out core Three.js concepts (scene, camera, lighting, meshes, materials, shad
 
 No build step — it's plain ES modules loaded via an import map pointing at the Three.js CDN build. Just serve the folder statically (or open through the Jekyll site at `/games/truck-racer/`).
 
+Since the game uses ES modules, opening `index.html` directly from the filesystem (`file://`) won't work — it needs to be served over HTTP. From the project root, use any static file server, for example:
+
+```bash
+# Python 3
+python3 -m http.server 8000
+
+# Node.js (no install needed)
+npx serve .
+```
+
+Then open `http://localhost:8000` (or the port/URL your server prints) in a browser.
+
 ## Controls
 
 - `W` / `S` or `Arrow Up` / `Arrow Down` — accelerate / brake

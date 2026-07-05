@@ -42,6 +42,19 @@ hud.onStart(() => {
   followCamera.snapTo(truck);
 });
 
+hud.onPauseToggle(() => {});
+
+hud.onResume(() => followCamera.snapTo(truck));
+
+hud.onRestart(() => {
+  truck.reset();
+  followCamera.snapTo(truck);
+});
+
+hud.onExit(() => {
+  vehiclePicker.setActive(true);
+});
+
 vehiclePicker.onConfirm(() => hud.startBtn.click());
 
 const clock = new THREE.Clock();
@@ -55,11 +68,11 @@ function animate() {
   decorations.update(delta, elapsed);
   wildlife.update(delta, elapsed);
 
-  if (hud.running) {
+  if (hud.running && !hud.paused) {
     truck.update(delta, decorations, wildlife);
     hud.tick(delta, truck);
     followCamera.update(truck);
-  } else {
+  } else if (!hud.running) {
     introCamera.update(elapsed);
   }
 

@@ -15,7 +15,11 @@ function tooCloseToLake(x, z, margin = 3) {
   return distanceToNearestLake(x, z) < margin;
 }
 
-function randomPointOffTrack(maxRadius, roadMargin = 0) {
+// Keeps decorations from spawning right at the pavement edge, leaving a
+// clear shoulder to drive off-road onto before hitting anything.
+const ROAD_SHOULDER_MARGIN = 4;
+
+function randomPointOffTrack(maxRadius, roadMargin = ROAD_SHOULDER_MARGIN) {
   // Reject-sample a point that is not on the road, not in the lake,
   // and stays inside the valley (before the mountain wall).
   for (let attempt = 0; attempt < 20; attempt++) {
@@ -39,7 +43,7 @@ function jitterAroundCluster(center, spread) {
     const x = center.x + Math.cos(angle) * dist;
     const z = center.z + Math.sin(angle) * dist;
     if (
-      !isOnTrack(x, z) &&
+      !isOnTrack(x, z, ROAD_SHOULDER_MARGIN) &&
       !tooCloseToLake(x, z) &&
       Math.hypot(x, z) < VALLEY_RADIUS - 4
     ) {
@@ -58,7 +62,7 @@ function pointOnLakeShore(lake, minMargin, maxMargin) {
     const x = lake.center.x + Math.cos(angle) * dist;
     const z = lake.center.y + Math.sin(angle) * dist;
     if (
-      !isOnTrack(x, z) &&
+      !isOnTrack(x, z, ROAD_SHOULDER_MARGIN) &&
       distanceToNearestLake(x, z) > minMargin - 0.5 &&
       Math.hypot(x, z) < VALLEY_RADIUS - 4
     ) {
@@ -145,8 +149,8 @@ export function scatterDecorations(
     });
   }
 
-  function spawnRock(x, z) {
-    const rock = buildRock();
+  function spawnRock(x, z, sizeOptions) {
+    const rock = buildRock(sizeOptions);
     const geoRadius = rock.userData.radius;
     rock.position.set(x, getHeight(x, z) + geoRadius * 0.3, z);
     scene.add(rock);
@@ -180,7 +184,7 @@ export function scatterDecorations(
       Math.random() < 0.7 ? 1 + Math.floor(Math.random() * 2) : 0; // 0-2
     for (let r = 0; r < clusterRocks; r++) {
       const point = jitterAroundCluster(center, 4);
-      if (point) spawnRock(point.x, point.z);
+      if (point) spawnRock(point.x, point.z, { pushable: true });
     }
 
     // A few nature-kit props (tents/mushrooms/bushes/logs/rocks) tucked
@@ -200,28 +204,43 @@ export function scatterDecorations(
     if (point) spawnTree(point.x, point.z);
   }
 
-  // A deep forest ring hugging the valley's outer edge. This is the
-  // game's visual/practical boundary: a thick, multi-row treeline the
-  // truck can't drive through, standing in for the old mountain wall.
+  // A square wall of big boulders around the playable field. The valley
+  // itself is circular, but the boundary is laid out as a square (simpler
+  // to reason about and guarantees full coverage past the circle's
+  // corners) so the truck can't drive past it in any direction.
   {
-    const ringInner = VALLEY_RADIUS - 26;
-    const ringOuter = VALLEY_RADIUS - 2;
-    const ringCircumference = 2 * Math.PI * ((ringInner + ringOuter) / 2);
-    const ringTreeCount = Math.round(ringCircumference / 1.6);
-    for (let i = 0; i < ringTreeCount; i++) {
-      const angle = Math.random() * Math.PI * 2;
-      const dist = ringInner + Math.random() * (ringOuter - ringInner);
-      const x = Math.cos(angle) * dist;
-      const z = Math.sin(angle) * dist;
-      if (!isOnTrack(x, z) && !tooCloseToLake(x, z)) {
-        spawnTree(x, z);
+    const half = VALLEY_RADIUS - 2;
+    const rockSpacing = 3;
+    const perimeter = half * 8; // 4 sides of length 2*half
+    const ringRockCount = Math.round(perimeter / rockSpacing);
+    for (let i = 0; i < ringRockCount; i++) {
+      const t = (i / ringRockCount) * 4; // 0-4, one full lap of the square
+      const side = Math.floor(t);
+      const frac = (t - side) * 2 * half - half; // -half..half along the side
+      let x;
+      let z;
+      if (side === 0) {
+        x = frac;
+        z = -half;
+      } else if (side === 1) {
+        x = half;
+        z = frac;
+      } else if (side === 2) {
+        x = -frac;
+        z = half;
+      } else {
+        x = -half;
+        z = -frac;
+      }
+      if (!isOnTrack(x, z, ROAD_SHOULDER_MARGIN) && !tooCloseToLake(x, z)) {
+        spawnRock(x, z, { minRadius: 1.4, maxRadius: 2.2, pushable: false });
       }
     }
   }
 
   for (let i = 0; i < rockCount; i++) {
     const point = randomPointOffTrack(maxRadius);
-    if (point) spawnRock(point.x, point.z);
+    if (point) spawnRock(point.x, point.z, { pushable: true });
   }
 
   for (let i = 0; i < propCount; i++) {
