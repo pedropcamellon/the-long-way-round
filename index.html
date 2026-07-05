@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Circuit Runner - Pedro Camellon</title>
+    <meta
+      name="description"
+      content="A 2.5D truck racing circuit built with Three.js: drive over hills, dodge rocks and trees, splash through water."
+    />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/hud.css" />
+    <link rel="stylesheet" href="css/overlay.css" />
+    <link rel="stylesheet" href="css/vehicle-picker.css" />
+    <link rel="stylesheet" href="css/lap-banner.css" />
+  </head>
+  <body>
+    <div id="hud">
+      <div class="hud-row">
+        <span class="hud-icon">🚚</span>
+        <span class="hud-label">Speed</span>
+        <span class="hud-value"><span id="speed-value">0</span> km/h</span>
+      </div>
+      <div class="hud-row">
+        <span class="hud-icon">⏱️</span>
+        <span class="hud-label">Lap time</span>
+        <span class="hud-value"><span id="lap-value">0.0</span>s</span>
+      </div>
+      <div class="hud-row">
+        <span class="hud-icon">🏁</span>
+        <span class="hud-label">Laps</span>
+        <span class="hud-value" id="lap-count-value">0</span>
+      </div>
+      <div class="hud-row">
+        <span class="hud-icon">🏆</span>
+        <span class="hud-label">Best lap</span>
+        <span class="hud-value"><span id="best-lap-value">--</span>s</span>
+      </div>
+    </div>
+    <a id="back-link" href="/projects/">&larr; Back to Projects</a>
+
+    <div id="lap-banner">
+      <div id="lap-banner-text">Go!</div>
+    </div>
+    <div id="confetti-layer"></div>
+
+    <div id="overlay">
+      <div class="overlay-card">
+        <h1>Circuit Runner</h1>
+        <p>
+          Drive the truck around the closed circuit and cross the start/finish
+          line to complete a lap. Use <strong>W/S</strong> or
+          <strong>Arrow Up/Down</strong> to accelerate/brake, and
+          <strong>A/D</strong> or <strong>Arrow Left/Right</strong> to steer.
+          Trees topple when hit, rocks stop you cold, and the water will slow
+          you down.
+        </p>
+
+        <div class="vehicle-carousel">
+          <button
+            type="button"
+            id="vehicle-prev"
+            class="carousel-arrow"
+            aria-label="Previous vehicle"
+          >
+            &#10094;
+          </button>
+          <div id="vehicle-strip" class="vehicle-strip"></div>
+          <button
+            type="button"
+            id="vehicle-next"
+            class="carousel-arrow"
+            aria-label="Next vehicle"
+          >
+            &#10095;
+          </button>
+        </div>
+        <p id="vehicle-preview-name" class="vehicle-name">Truck</p>
+        <p class="carousel-hint">A / D or &larr; &rarr; to browse</p>
+
+        <button id="start-btn">
+          Start Engine <span class="key-hint">(Enter)</span>
+        </button>
+      </div>
+    </div>
+
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+          "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+        }
+      }
+    </script>
+    <script type="module" src="js/main.js"></script>
+  </body>
+</html>
